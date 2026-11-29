@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curated Job Board</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f8f9fa;
+      color: #212529;
+    }
+    h1 { margin-bottom: 8px; }
+    p.subtitle { color: #6c757d; margin-top: 0; margin-bottom: 24px; }
+    input#search {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      margin-bottom: 24px;
+      box-sizing: border-box;
+    }
+    .job-card {
+      background: #ffffff;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .job-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #0a66c2;
+      text-decoration: none;
+    }
+    .job-title:hover { text-decoration: underline; }
+    .job-meta {
+      font-size: 14px;
+      color: #495057;
+      margin: 6px 0 12px 0;
+    }
+    .tag {
+      display: inline-block;
+      background: #e7f1ff;
+      color: #0a66c2;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Curated Job Opportunities</h1>
+  <p class="subtitle">Hand-picked roles with direct links to LinkedIn applications.</p>
+  
+  <input type="text" id="search" placeholder="Filter by title, company, location, or skill..." />
+  <div id="job-list">Loading jobs...</div>
+
+  <script>
+    let allJobs = [];
+
+    async function loadJobs() {
+      try {
+        const response = await fetch('jobs.json');
+        allJobs = await response.json();
+        renderJobs(allJobs);
+      } catch (err) {
+        document.getElementById('job-list').innerHTML = '<p>Error loading jobs.json.</p>';
+      }
+    }
+
+    function renderJobs(jobs) {
+      const container = document.getElementById('job-list');
+      if (jobs.length === 0) {
+        container.innerHTML = '<p>No matching jobs found.</p>';
+        return;
+      }
+      container.innerHTML = jobs.map(job => `
+        <div class="job-card">
+          <a class="job-title" href="${job.url}" target="_blank" rel="noopener noreferrer">${job.title}</a>
+          <div class="job-meta">
+            <strong>${job.company}</strong> &bull; ${job.location} &bull; Posted: ${job.postedDate}
+          </div>
+          <div>
+            ${(job.tags || []).map(tag => `<span class="tag">${tag}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = allJobs.filter(job =>
+        job.title.toLowerCase().includes(term) ||
+        job.company.toLowerCase().includes(term) ||
+        job.location.toLowerCase().includes(term) ||
+        (job.tags && job.tags.some(t => t.toLowerCase().includes(term)))
+      );
+      renderJobs(filtered);
+    });
+
+    loadJobs();
+  </script>
+</body>
+</html>
